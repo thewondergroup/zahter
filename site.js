@@ -1,4 +1,19 @@
 /* Zahter forms endpoint (Google Apps Script web app URL) — see brochure-setup/SETUP.md. Leave empty to fall back to email links. */
+
+/* Posts form data to the Apps Script endpoint through a hidden iframe form — no CORS, works in every browser.
+   cb(true) when the iframe reports the response loaded; cb(false) only if nothing at all happens within 9s. */
+window.zPost=function(url,data,cb){
+  var done=false,ifr=document.createElement('iframe'),name='zf'+Date.now();
+  ifr.name=name;ifr.style.cssText='position:absolute;width:0;height:0;border:0;opacity:0;pointer-events:none';
+  document.body.appendChild(ifr);
+  var fm=document.createElement('form');fm.action=url;fm.method='POST';fm.target=name;fm.style.display='none';
+  Object.keys(data).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=data[k]==null?'':String(data[k]);fm.appendChild(i)});
+  document.body.appendChild(fm);
+  function finish(ok){if(done)return;done=true;clearTimeout(t);cb(ok);setTimeout(function(){fm.remove();ifr.remove()},2000)}
+  ifr.addEventListener('load',function(){finish(true)});
+  var t=setTimeout(function(){finish(false)},9000);
+  try{fm.submit()}catch(e){finish(false)}
+};
 window.ZAHTER_FORMS_ENDPOINT='https://script.google.com/macros/s/AKfycbzzrp7uJuyCYdXzs4W8VtIcdeI7n0p4HKyCvrZxD0LVmwy2r8IhGMDxgpPVIKsjJISFOA/exec';
 window.zP=function(c,r,ts,alt){var W=ts*2,H=Math.round(ts*2*448/258.4*100)/100;return 'background-size:'+W+'px '+H+'px;background-position:'+(-c*ts)+'px '+(-r*ts)+'px;'};
 window.zL=function(c,r,ts){return '<span class="b pz" style="'+zP(c,r,ts)+'"></span><span class="r pz alt" style="'+zP(c,r,ts)+'"></span>'};
@@ -158,14 +173,13 @@ window.zL=function(c,r,ts){return '<span class="b pz" style="'+zP(c,r,ts)+'"></s
     if(m1)m1.href=murl;if(m2)m2.href=murl;
     if(ep.indexOf('http')!==0){location.href=murl;return;} // no endpoint configured yet: fall back to email
     btn.disabled=true;btn.textContent='Sending…';err.hidden=true;
-    var body=new URLSearchParams({type:'private_dining',name:f.name.value,email:f.email.value,phone:f.phone.value,date:f.date.value,guests:f.guests.value,slot:f.slot.value,occasion:f.occasion.value,notes:f.notes.value,page:location.pathname});
+    var body=({type:'private_dining',name:f.name.value,email:f.email.value,phone:f.phone.value,date:f.date.value,guests:f.guests.value,slot:f.slot.value,occasion:f.occasion.value,notes:f.notes.value,page:location.pathname});
     var finished=false;
     function ok(){if(finished)return;finished=true;pd.style.display='none';done.hidden=false;done.scrollIntoView({behavior:'smooth',block:'center'});
       window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'private_dining_enquiry',guests:f.guests.value,slot:f.slot.value});
       if(window.__pdBroch)document.querySelectorAll('#pdDone .js-broch').forEach(function(b){b.addEventListener('click',window.__pdBroch)});}
     function fail(){if(finished)return;finished=true;btn.disabled=false;btn.textContent='Send enquiry';err.hidden=false;}
-    var t=setTimeout(fail,8000);
-    fetch(ep,{method:'POST',mode:'no-cors',body:body}).then(function(){clearTimeout(t);ok()}).catch(function(){clearTimeout(t);fail()});
+    window.zPost(ep,body,function(sent){if(sent)ok();else fail()});
   });
 
   // ---- gift cards
@@ -344,13 +358,12 @@ window.zL=function(c,r,ts){return '<span class="b pz" style="'+zP(c,r,ts)+'"></s
     err.hidden=ok;if(!ok)return;
     if(f.company.value)return; // honeypot
     btn.disabled=true;btn.textContent='One moment…';
-    var body=new URLSearchParams({type:'brochure',name:f.name.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),page:location.pathname,source:'website'});
+    var body=({type:'brochure',name:f.name.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),page:location.pathname,source:'website'});
     var pdf=new URL(BROCHURE_PDF,location.origin).href;link.href=pdf;
     var w=window.open('',''); // open synchronously so popup blockers allow it
     function finish(){step('done');if(w){w.location=pdf}else{link.click()}btn.disabled=false;btn.textContent='Download the brochure';
       window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'brochure_download'});form.reset();}
     if(BROCHURE_ENDPOINT.indexOf('http')!==0){finish();return;}
-    var done=false,t=setTimeout(function(){if(!done){done=true;finish()}},4000);
-    fetch(BROCHURE_ENDPOINT,{method:'POST',mode:'no-cors',body:body}).then(function(){if(!done){done=true;clearTimeout(t);finish()}}).catch(function(){if(!done){done=true;clearTimeout(t);finish()}});
+    window.zPost(BROCHURE_ENDPOINT,body,function(){finish()});
   });
 })();

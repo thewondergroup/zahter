@@ -1077,3 +1077,8 @@ html{background:var(--cream)}
 .pd__done h3 em{color:var(--gold)}
 .pd__done p{color:var(--ink-soft)}
 .pd__done a{color:var(--blue)}
+
+/* ===== Festive hours ===== */
+.ticket .festive{font-size:.95rem;margin-top:.6rem;color:var(--blue);line-height:1.45}
+.ticket .festive b{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-weight:500;letter-spacing:.18em;text-transform:uppercase;font-size:.66rem;color:var(--gold)}
+.ftr li.festive{color:var(--gold)}
