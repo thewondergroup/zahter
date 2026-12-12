@@ -360,10 +360,12 @@ window.zL=function(c,r,ts){return '<span class="b pz" style="'+zP(c,r,ts)+'"></s
     btn.disabled=true;btn.textContent='One moment…';
     var body=({type:'brochure',name:f.name.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),page:location.pathname,source:'website'});
     var pdf=new URL(BROCHURE_PDF,location.origin).href;link.href=pdf;
-    var w=window.open('',''); // open synchronously so popup blockers allow it
-    function finish(){step('done');if(w){w.location=pdf}else{link.click()}btn.disabled=false;btn.textContent='Download the brochure';
-      window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'brochure_download'});form.reset();}
-    if(BROCHURE_ENDPOINT.indexOf('http')!==0){finish();return;}
-    window.zPost(BROCHURE_ENDPOINT,body,function(){finish()});
+    // Open the PDF straight away, inside the user's own click, so no popup blocker can stop it;
+    // the lead is posted in the background and doesn't hold the download up.
+    link.click();
+    step('done');btn.disabled=false;btn.textContent='Download the brochure';
+    window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'brochure_download'});
+    var snap=body;form.reset();
+    if(BROCHURE_ENDPOINT.indexOf('http')===0)window.zPost(BROCHURE_ENDPOINT,snap,function(){});
   });
 })();
