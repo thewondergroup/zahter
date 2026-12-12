@@ -162,7 +162,7 @@ window.zL=function(c,r,ts){return '<span class="b pz" style="'+zP(c,r,ts)+'"></s
   var pd=document.getElementById('pdForm');
   if(pd)pd.addEventListener('submit',function(e){
     e.preventDefault();var f=pd.elements;
-    if(f.company&&f.company.value)return; // honeypot
+    if(f.zf_note&&f.zf_note.value)return; // honeypot (named so browser autofill leaves it alone)
     var subject='Private dining enquiry — '+(f.date.value||'date TBC');
     var lines=['Name: '+f.name.value,'Email: '+f.email.value,'Phone: '+f.phone.value,'Date: '+f.date.value,'Guests: '+f.guests.value,'Occasion: '+f.occasion.value,'Time of day: '+f.slot.value,'','Notes:',f.notes.value];
     var cc='charles@thewonder.group';
@@ -356,7 +356,7 @@ window.zL=function(c,r,ts){return '<span class="b pz" style="'+zP(c,r,ts)+'"></s
     e.preventDefault();var f=form.elements;
     var ok=f.name.value.trim().length>1&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())&&f.phone.value.replace(/\D/g,'').length>=9;
     err.hidden=ok;if(!ok)return;
-    if(f.company.value)return; // honeypot
+    if(f.zf_note&&f.zf_note.value)return; // honeypot (named so browser autofill leaves it alone)
     btn.disabled=true;btn.textContent='One moment…';
     var body=({type:'brochure',name:f.name.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),page:location.pathname,source:'website'});
     var pdf=new URL(BROCHURE_PDF,location.origin).href;link.href=pdf;
